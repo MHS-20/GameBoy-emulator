@@ -2,6 +2,8 @@
 
 #include "common.h"
 
+class CPU;
+
 class MMU {
 public:
     MMU();
@@ -18,6 +20,8 @@ public:
     bool IsMBC1() const { return m_UsingMBC1; }
     bool IsMBC2() const { return m_UsingMBC2; }
 
+    void SetCPU(CPU* cpu) { m_CPU = cpu; }
+
 private:
     void CreateRamBanks(int numBanks);
 
@@ -31,4 +35,6 @@ private:
     bool m_UsingMemoryModel16_8;
     int  m_CurrentRomBank;
     int  m_CurrentRamBank;
+
+    CPU* m_CPU;
 };

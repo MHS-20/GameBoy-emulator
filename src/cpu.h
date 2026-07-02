@@ -48,6 +48,8 @@ public:
 
     void DoInterrupts();
 
+    u8  GetJoypadState() const;
+
 private:
     MMU* m_MMU;
 
@@ -111,7 +113,6 @@ private:
 
     // joypad
     u8  m_JoypadState;
-    u8  GetJoypadState() const;
 
     // timer state
     int m_DividerCounter;

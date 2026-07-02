@@ -1,4 +1,5 @@
 #include "mmu.h"
+#include "cpu.h"
 #include "logging.h"
 
 MMU::MMU()
@@ -8,6 +9,7 @@ MMU::MMU()
     , m_UsingMemoryModel16_8(true)
     , m_CurrentRomBank(1)
     , m_CurrentRamBank(0)
+    , m_CPU(nullptr)
 {
     memset(m_Rom, 0, sizeof(m_Rom));
     memset(m_GameBank, 0, sizeof(m_GameBank));
@@ -80,7 +82,10 @@ u8 MMU::Read(u16 addr) const {
         return m_RamBank.at(m_CurrentRamBank)[offset];
     }
 
-    // Joypad register - must not recurse through Read
+    // Joypad register - route through CPU
+    if (addr == 0xFF00 && m_CPU)
+        return m_CPU->GetJoypadState();
+
     return m_Rom[addr];
 }
 
