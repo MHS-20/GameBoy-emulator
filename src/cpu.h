@@ -46,6 +46,8 @@ public:
     void PushWord(u16 val);
     u16  PopWord();
 
+    void DoInterrupts();
+
 private:
     MMU* m_MMU;
 
@@ -55,7 +57,6 @@ private:
     void ClearFlag(int bit);
 
     void ServiceInterrupt(int num);
-    void DoInterrupts();
 
     void ExecuteOpcode(u8 opcode);
     void ExecuteExtendedOpcode();

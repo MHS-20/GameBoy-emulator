@@ -43,7 +43,7 @@ void PPU::SetLCDStatus() {
         m_MMU->DirectRef(0xFF44) = 0;
         stat &= 0xFC;
         stat = BitSet(stat, 0);
-        m_MMU->DirectRef(0xFF41, stat);
+        m_MMU->DirectRef(0xFF41) = stat;
         return;
     }
 
@@ -95,7 +95,7 @@ void PPU::SetLCDStatus() {
         stat = BitReset(stat, 2);
     }
 
-    m_MMU->DirectRef(0xFF41, stat);
+    m_MMU->DirectRef(0xFF41) = stat;
 }
 
 u8 PPU::GetLCDMode() const {

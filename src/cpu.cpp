@@ -368,23 +368,22 @@ void CPU::CPU_DAA() {
     m_Cycles += 4;
 
     if (GetFlag(FLAG_N)) {
-        if ((AF.hi & 0x0F) > 0x09 || (AF.lo & 0x20))
+        if ((AF.hi & 0x0F) > 0x09 || (AF.lo & FLAG_MASK_H)) {
             AF.hi -= 0x06;
-        if (AF.hi > 0x99 || (AF.lo & 0x10))
-            AF.hi -= 0x60;
-        if (AF.hi == 0) SetFlag(FLAG_Z); else ClearFlag(FLAG_Z);
-        SetFlag(FLAG_C);
-    } else {
-        if ((AF.hi & 0x0F) > 9 || (AF.lo & 0x20))
-            AF.hi += 0x06;
-        if (AF.hi > 0x99 || (AF.lo & 0x10)) {
-            AF.hi += 0x60;
-            SetFlag(FLAG_C);
-        } else {
-            ClearFlag(FLAG_C);
+            if ((AF.hi & 0xF0) == 0xF0) SetFlag(FLAG_C); else ClearFlag(FLAG_C);
         }
-        if (AF.hi == 0) SetFlag(FLAG_Z); else ClearFlag(FLAG_Z);
+        if ((AF.hi & 0xF0) > 0x90 || GetFlag(FLAG_C))
+            AF.hi -= 0x60;
+    } else {
+        if ((AF.hi & 0x0F) > 9 || (AF.lo & FLAG_MASK_H)) {
+            AF.hi += 0x06;
+            if ((AF.hi & 0xF0) == 0) SetFlag(FLAG_C); else ClearFlag(FLAG_C);
+        }
+        if ((AF.hi & 0xF0) > 0x90 || GetFlag(FLAG_C))
+            AF.hi += 0x60;
     }
+
+    if (AF.hi == 0) SetFlag(FLAG_Z); else ClearFlag(FLAG_Z);
     ClearFlag(FLAG_H);
 }
 
