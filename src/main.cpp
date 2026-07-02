@@ -8,11 +8,12 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengl.h>
 
-static const int WINDOW_W = 160 * 4;
-static const int WINDOW_H = 144 * 4;
+static const int WINDOW_W = 160 * 3;
+static const int WINDOW_H = 144 * 3;
 
 static SDL_Window*   g_Window   = nullptr;
 static SDL_GLContext g_GLContext = nullptr;
+static GLuint         g_Texture   = 0;
 static bool          g_Running   = true;
 
 // Hardcoded ROM path - change as needed
@@ -33,11 +34,19 @@ static int MapKey(SDL_Keycode sym) {
 }
 
 static void RenderScreen(PPU& ppu) {
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glLoadIdentity();
-    glRasterPos2i(-1, 1);
-    glPixelZoom(1, -1);
-    glDrawPixels(SCREEN_W, SCREEN_H, GL_RGB, GL_UNSIGNED_BYTE, ppu.ScreenData);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    glBindTexture(GL_TEXTURE_2D, g_Texture);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
+        SCREEN_W, SCREEN_H, GL_RGB, GL_UNSIGNED_BYTE, ppu.ScreenData);
+
+    glBegin(GL_QUADS);
+    glTexCoord2f(0, 0); glVertex2f(-1, -1);
+    glTexCoord2f(1, 0); glVertex2f( 1, -1);
+    glTexCoord2f(1, 1); glVertex2f( 1,  1);
+    glTexCoord2f(0, 1); glVertex2f(-1,  1);
+    glEnd();
+
     SDL_GL_SwapWindow(g_Window);
 }
 
@@ -64,17 +73,21 @@ static bool InitSDL() {
     }
 
     glViewport(0, 0, WINDOW_W, WINDOW_H);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
-    glOrtho(0, WINDOW_W, WINDOW_H, 0, -1.0, 1.0);
     glClearColor(0, 0, 0, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glShadeModel(GL_FLAT);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    glGenTextures(1, &g_Texture);
+    glBindTexture(GL_TEXTURE_2D, g_Texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, SCREEN_W, SCREEN_H,
+                 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
     glEnable(GL_TEXTURE_2D);
     glDisable(GL_DEPTH_TEST);
-    glDisable(GL_CULL_FACE);
-    glDisable(GL_DITHER);
-    glDisable(GL_BLEND);
 
     return true;
 }
