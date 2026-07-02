@@ -16,7 +16,7 @@ static SDL_GLContext g_GLContext = nullptr;
 static bool          g_Running   = true;
 
 // Hardcoded ROM path - change as needed
-static const char* ROM_PATH = "ROMS/mario2.gb";
+static const char* ROM_PATH = "ROMS/Metroid II - Return of Samus (World).gb";
 
 static int MapKey(SDL_Keycode sym) {
     switch (sym) {
