@@ -13,8 +13,6 @@ set(SOURCES
     src/cpu.cpp
     src/cpu_opcodes.cpp
     src/ppu.cpp
-    src/timer.cpp
-    src/input.cpp
     src/settings.cpp
     src/logging.cpp
 )
