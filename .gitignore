@@ -1,0 +1,7 @@
+build/
+*.o
+*.log
+*.gb
+*.gbc
+ROMS/*.gb
+ROMS/*.gbc
